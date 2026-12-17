@@ -15,7 +15,7 @@ O front-end fica em outro repositório: [mochila-em-dia-front](https://github.co
 
 ## Como executar
 
-É preciso ter o Python 3 instalado. Depois de clonar o repositório, entre na pasta do projeto pelo terminal.
+É preciso ter o Python 3 instalado (testado com o 3.12). Depois de clonar o repositório, entre na pasta do projeto pelo terminal.
 
 Crie e ative um ambiente virtual:
 

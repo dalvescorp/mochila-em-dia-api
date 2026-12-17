@@ -28,10 +28,10 @@ def home():
 def add_materia(body: MateriaSchema):
     """Cadastra uma matéria
 
-    O nome não pode repetir.
+    O nome não pode repetir. A cor vai em hexadecimal, como #3b6fd4.
     """
     session = Session()
-    materia = Materia(nome=body.nome.strip(), professor=body.professor, cor=body.cor)
+    materia = Materia(nome=body.nome, professor=body.professor, cor=body.cor)
     try:
         session.add(materia)
         session.commit()
@@ -82,7 +82,7 @@ def add_tarefa(body: TarefaSchema):
         session.close()
         return {"mensagem": "Matéria não encontrada"}, 404
 
-    tarefa = Tarefa(titulo=body.titulo.strip(), descricao=body.descricao, tipo=body.tipo,
+    tarefa = Tarefa(titulo=body.titulo, descricao=body.descricao, tipo=body.tipo,
                     data_entrega=body.data_entrega, materia_id=body.materia_id)
     session.add(tarefa)
     session.commit()
@@ -113,7 +113,8 @@ def get_tarefas(query: FiltroSchema):
 def edit_tarefa(body: TarefaEditaSchema):
     """Edita uma tarefa
 
-    Serve também para marcar como concluída (concluida: true) ou reabrir.
+    Envie o id e só os campos que mudaram. Serve também para marcar como
+    concluída (concluida: true) ou reabrir (concluida: false).
     """
     session = Session()
     tarefa = session.get(Tarefa, body.id)
@@ -121,8 +122,8 @@ def edit_tarefa(body: TarefaEditaSchema):
         session.close()
         return {"mensagem": "Tarefa não encontrada"}, 404
 
-    # só altera os campos que vieram na requisição
-    dados = body.model_dump(exclude_unset=True, exclude={"id"})
+    # só altera os campos que vieram preenchidos
+    dados = body.model_dump(exclude_none=True, exclude={"id"})
     if "materia_id" in dados and not session.get(Materia, dados["materia_id"]):
         session.close()
         return {"mensagem": "Matéria não encontrada"}, 404

@@ -6,9 +6,12 @@ from pydantic import BaseModel, Field
 
 class MateriaSchema(BaseModel):
     """Dados para cadastrar uma matéria."""
-    nome: str = Field(min_length=1, max_length=60, examples=["Matemática"])
-    professor: Optional[str] = Field(None, examples=["Prof. Ana"])
-    cor: str = Field("#3b6fd4", examples=["#3b6fd4"])
+    model_config = {"str_strip_whitespace": True, "json_schema_extra": {"example": {
+        "nome": "Matemática", "professor": "Prof. Ana", "cor": "#3b6fd4"}}}
+
+    nome: str = Field(min_length=1, max_length=60)
+    professor: Optional[str] = Field(None, max_length=80)
+    cor: str = Field("#3b6fd4", pattern="^#[0-9a-fA-F]{6}$", description="cor em hexadecimal")
 
 
 class MateriaViewSchema(BaseModel):
@@ -27,19 +30,25 @@ class ListaMateriasSchema(BaseModel):
 
 class TarefaSchema(BaseModel):
     """Dados para cadastrar uma tarefa."""
-    titulo: str = Field(min_length=1, max_length=120,
-                        examples=["Exercícios de frações, página 42"])
-    descricao: Optional[str] = Field(None, examples=["Levar régua"])
+    model_config = {"str_strip_whitespace": True, "json_schema_extra": {"example": {
+        "titulo": "Exercícios de frações, página 42", "descricao": "Levar régua",
+        "tipo": "tarefa", "data_entrega": "2026-12-18", "materia_id": 1}}}
+
+    titulo: str = Field(min_length=1, max_length=120)
+    descricao: Optional[str] = Field(None, max_length=500)
     tipo: Literal["tarefa", "prova", "trabalho"] = "tarefa"
-    data_entrega: date = Field(examples=["2026-12-18"])
-    materia_id: int = Field(examples=[1])
+    data_entrega: date = Field(description="formato AAAA-MM-DD")
+    materia_id: int
 
 
 class TarefaEditaSchema(BaseModel):
-    """Só o id é obrigatório. Envie apenas os campos que mudaram."""
-    id: int = Field(examples=[1])
+    """Só o id é obrigatório. Campo que não vier, ou vier nulo, fica como está."""
+    model_config = {"str_strip_whitespace": True, "json_schema_extra": {"example": {
+        "id": 1, "concluida": True}}}
+
+    id: int
     titulo: Optional[str] = Field(None, min_length=1, max_length=120)
-    descricao: Optional[str] = None
+    descricao: Optional[str] = Field(None, max_length=500)
     tipo: Optional[Literal["tarefa", "prova", "trabalho"]] = None
     data_entrega: Optional[date] = None
     materia_id: Optional[int] = None
