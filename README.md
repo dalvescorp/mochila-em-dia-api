@@ -48,6 +48,7 @@ O banco de dados é criado sozinho na primeira execução, em `database/mochila.
 | --- | --- | --- |
 | POST | `/materia` | Cadastra uma matéria |
 | GET | `/materias` | Lista as matérias com a contagem de tarefas |
+| PUT | `/materia` | Edita o nome, o professor ou a cor de uma matéria |
 | DELETE | `/materia?id=1` | Remove a matéria e as tarefas dela |
 | POST | `/tarefa` | Cadastra uma tarefa em uma matéria |
 | GET | `/tarefas` | Lista as tarefas por data de entrega (aceita `?materia_id=1`) |

@@ -14,6 +14,17 @@ class MateriaSchema(BaseModel):
     cor: str = Field("#3b6fd4", pattern="^#[0-9a-fA-F]{6}$", description="cor em hexadecimal")
 
 
+class MateriaEditaSchema(BaseModel):
+    """Só o id é obrigatório. Campo que não vier, ou vier nulo, fica como está."""
+    model_config = {"str_strip_whitespace": True, "json_schema_extra": {"example": {
+        "id": 1, "professor": "Prof. Bruno", "cor": "#2e8b57"}}}
+
+    id: int
+    nome: Optional[str] = Field(None, min_length=1, max_length=60)
+    professor: Optional[str] = Field(None, max_length=80)
+    cor: Optional[str] = Field(None, pattern="^#[0-9a-fA-F]{6}$", description="cor em hexadecimal")
+
+
 class MateriaViewSchema(BaseModel):
     """Matéria devolvida pela API, com a contagem de tarefas."""
     id: int = 1

@@ -5,9 +5,10 @@ from sqlalchemy.exc import IntegrityError
 
 from model import Materia, Session, Tarefa
 from schemas import (BuscaSchema, FiltroSchema, ListaMateriasSchema,
-                     ListaTarefasSchema, MateriaSchema, MateriaViewSchema,
-                     MensagemSchema, TarefaEditaSchema, TarefaSchema,
-                     TarefaViewSchema, mostra_materia, mostra_tarefa)
+                     ListaTarefasSchema, MateriaEditaSchema, MateriaSchema,
+                     MateriaViewSchema, MensagemSchema, TarefaEditaSchema,
+                     TarefaSchema, TarefaViewSchema, mostra_materia,
+                     mostra_tarefa)
 
 info = Info(title="Mochila em Dia", version="1.0.0",
             description="API para organizar as tarefas, provas e trabalhos da escola.")
@@ -53,6 +54,30 @@ def get_materias():
     resultado = {"materias": [mostra_materia(m) for m in materias]}
     session.close()
     return resultado, 200
+
+
+@app.put("/materia", tags=[materia_tag],
+         responses={200: MateriaViewSchema, 404: MensagemSchema, 409: MensagemSchema})
+def edit_materia(body: MateriaEditaSchema):
+    """Edita uma matéria
+
+    Envie o id e só os campos que mudaram. O nome não pode repetir.
+    """
+    session = Session()
+    materia = session.get(Materia, body.id)
+    if not materia:
+        session.close()
+        return {"mensagem": "Matéria não encontrada"}, 404
+
+    for campo, valor in body.model_dump(exclude_none=True, exclude={"id"}).items():
+        setattr(materia, campo, valor)
+    try:
+        session.commit()
+        return mostra_materia(materia), 200
+    except IntegrityError:
+        return {"mensagem": "Já existe uma matéria com esse nome"}, 409
+    finally:
+        session.close()
 
 
 @app.delete("/materia", tags=[materia_tag],
